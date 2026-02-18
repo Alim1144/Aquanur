@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Акванур — Производство деревянных поддонов и газированных напитков</title>
+    <meta
+      name="description"
+      content="Компания «Акванур» — производство деревянных поддонов и газированных напитков. Надежная упаковка и освежающие напитки для вашего бизнеса."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Header -->
+      <header class="site-header">
+        <div class="container header-inner">
+          <div class="logo-block">
+            <div class="logo-text">
+              <div class="logo-title">АКВАНУР</div>
+              <div class="logo-subtitle">
+                Деревянные поддоны и газированные напитки
+              </div>
+            </div>
+          </div>
+          <nav class="main-nav">
+            <a href="#about" class="nav-link">О компании</a>
+            <a href="#products" class="nav-link">Продукция</a>
+            <a href="#contacts" class="nav-link">Контакты</a>
+          </nav>
+        </div>
+      </header>
+
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-text">
+            <h1>
+              Надежные поддоны и освежающие напитки<br />
+              для вашего бизнеса
+            </h1>
+            <p>
+              «Акванур» объединяет качество деревообработки и современное
+              производство газированных напитков. Стабильные поставки,
+              продуманная логистика и индивидуальный подход к каждому клиенту.
+            </p>
+            <div class="hero-actions">
+              <a href="#products" class="btn btn-primary">Каталог продукции</a>
+              <a href="#contacts" class="btn btn-outline">Связаться с нами</a>
+            </div>
+            <div class="hero-tags">
+              <span class="tag">Деревянные поддоны</span>
+              <span class="tag">Газированные напитки</span>
+              <span class="tag">Оптовые поставки</span>
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="hero-card-block">
+              <h2>Контакт для связи</h2>
+              <a href="tel:+79286927563" class="hero-phone">8 (928) 692-75-63</a>
+              <p class="hero-address">
+                361332, Кабардино-Балкарская республика,<br />
+                Урванский район, г. Нарткала,<br />
+                ул. Щорса, 11
+              </p>
+              <p class="hero-note">
+                Юридический и фактический адрес совпадают.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section id="about" class="section about">
+        <div class="container section-inner">
+          <div class="section-header">
+            <h2>О компании «Акванур»</h2>
+            <p>
+              Мы работаем на стыке двух направлений: производство
+              высококачественных деревянных поддонов и выпуск газированных
+              напитков. Такой комплексный подход позволяет нам закрывать сразу
+              несколько потребностей наших партнёров.
+            </p>
+          </div>
+          <div class="about-grid">
+            <div class="about-card">
+              <h3>Деревянные поддоны</h3>
+              <p>
+                Производим поддоны различных типоразмеров для складов, логистики
+                и промышленности. Используем качественную древесину, соблюдаем
+                ГОСТ и уделяем внимание каждой детали конструкции.
+              </p>
+            </div>
+            <div class="about-card">
+              <h3>Газированные напитки</h3>
+              <p>
+                Линейка газированных напитков «Акванур» — это освежающие вкусы,
+                современное оборудование розлива и строгий контроль качества на
+                каждом этапе производства.
+              </p>
+            </div>
+            <div class="about-card">
+              <h3>Надёжность и стабильность</h3>
+              <p>
+                Мы выстраиваем долгосрочные партнёрские отношения, строго
+                соблюдаем сроки поставок и гибко подстраиваемся под требования
+                клиентов по объёмам и условиям сотрудничества.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products -->
+      <section id="products" class="section products">
+        <div class="container section-inner">
+          <div class="section-header section-header-row">
+            <div>
+              <h2>Каталог продукции</h2>
+              <p>
+                Здесь представлена продукция компании «Акванур». Вы можете
+                отфильтровать позиции по направлению деятельности.
+              </p>
+            </div>
+            <div class="products-filters">
+              <button
+                class="filter-btn active"
+                data-filter="all"
+                type="button"
+              >
+                Все
+              </button>
+              <button
+                class="filter-btn"
+                data-filter="pallet"
+                type="button"
+              >
+                Поддоны
+              </button>
+              <button
+                class="filter-btn"
+                data-filter="drink"
+                type="button"
+              >
+                Напитки
+              </button>
+            </div>
+          </div>
+
+          <div id="products-grid" class="products-grid">
+            <!-- Карточки товаров будут добавляться динамически через JS -->
+          </div>
+
+          <p class="products-hint">
+            Для обновления ассортимента используйте внутреннюю админ-панель
+            (только для сотрудников компании).
+          </p>
+        </div>
+      </section>
+
+      <!-- Contacts -->
+      <section id="contacts" class="section contacts">
+        <div class="container section-inner contacts-inner">
+          <div class="contacts-main">
+            <h2>Контакты</h2>
+            <p>
+              Свяжитесь с нами, чтобы обсудить условия сотрудничества, оптовые
+              поставки поддонов или газированных напитков.
+            </p>
+            <div class="contacts-list">
+              <div class="contact-item">
+                <div class="contact-label">Телефон</div>
+                <a href="tel:+79286927563" class="contact-value"
+                  >8 (928) 692-75-63</a
+                >
+              </div>
+              <div class="contact-item">
+                <div class="contact-label">Юридический адрес</div>
+                <div class="contact-value">
+                  361332, Кабардино-Балкарская республика,<br />
+                  м.р-н Урванский, г. Нарткала,<br />
+                  ул. Щорса, 11
+                </div>
+              </div>
+              <div class="contact-item">
+                <div class="contact-label">Фактический адрес</div>
+                <div class="contact-value">
+                  Совпадает с юридическим адресом.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="contacts-map">
+            <div class="map-placeholder">
+              <div class="map-title">Мы на карте</div>
+              <p>
+                г. Нарткала, ул. Щорса, 11<br />
+                Кабардино-Балкарская республика
+              </p>
+              <p class="map-note">
+                Для точной навигации используйте карты Яндекс или Google,
+                указав адрес компании.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <div class="footer-left">
+            <span>© <span id="year"></span> «Акванур»</span>
+            <span class="footer-separator">•</span>
+            <span>Производство деревянных поддонов и газированных напитков</span>
+          </div>
+          <div class="footer-right">
+            <span>Тел.: 8 (928) 692-75-63</span>
+            <span class="footer-separator">•</span>
+            <a id="footer-admin-link" class="footer-admin-link" href="#admin"
+              >Админ-панель</a
+            >
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Админ-панель (скрытая секция, показывается по хэшу #admin и паролю) -->
+    <div id="admin-overlay" class="admin-overlay hidden">
+      <div class="admin-modal">
+        <div class="admin-header">
+          <h2>Админ-панель «Акванур»</h2>
+          <button id="admin-close" class="admin-close" type="button">
+            ✕
+          </button>
+        </div>
+
+        <div id="admin-auth-section" class="admin-section">
+          <h3>Вход</h3>
+          <p class="admin-description">
+            Введите пароль администратора, чтобы управлять каталогом продукции.
+          </p>
+          <div class="form-group">
+            <label for="admin-password">Пароль</label>
+            <input
+              type="password"
+              id="admin-password"
+              placeholder="Введите пароль"
+            />
+          </div>
+          <button id="admin-login" class="btn btn-primary" type="button">
+            Войти
+          </button>
+          <p class="admin-hint">
+            Для открытия панели используйте секретный адрес:
+            <code>index.html#admin</code>
+          </p>
+        </div>
+
+        <div id="admin-panel-section" class="admin-section hidden">
+          <div class="admin-panel-layout">
+            <div class="admin-form-column">
+              <h3>Карточка товара</h3>
+              <p class="admin-description">
+                Добавляйте и редактируйте продукцию. Фотографии загружаются из
+                памяти устройства и хранятся локально в браузере.
+              </p>
+
+              <form id="product-form">
+                <input type="hidden" id="product-id" />
+
+                <div class="form-group">
+                  <label for="product-name">Название</label>
+                  <input
+                    type="text"
+                    id="product-name"
+                    required
+                    placeholder="Например, Поддон 1200×800 или Напиток «Аква-Колла»"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="product-category">Категория</label>
+                  <select id="product-category" required>
+                    <option value="pallet">Деревянные поддоны</option>
+                    <option value="drink">Газированные напитки</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="product-price">Цена (₽)</label>
+                  <input
+                    type="number"
+                    id="product-price"
+                    min="0"
+                    step="0.01"
+                    placeholder="Например, 350.00"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="product-description">Описание</label>
+                  <textarea
+                    id="product-description"
+                    rows="4"
+                    placeholder="Кратко опишите основные характеристики и преимущества товара"
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="product-image">Фотография товара</label>
+                  <input
+                    type="file"
+                    id="product-image"
+                    accept="image/*"
+                  />
+                  <p class="form-help">
+                    Выберите фото из галереи устройства. Оно будет сохранено в
+                    браузере и привязано к карточке товара.
+                  </p>
+                  <div id="image-status" class="image-status hidden"></div>
+                  <div class="image-preview-wrapper">
+                    <img
+                      id="product-image-preview"
+                      class="image-preview hidden"
+                      alt="Превью товара"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">
+                    Сохранить товар
+                  </button>
+                  <button
+                    id="product-reset"
+                    class="btn btn-ghost"
+                    type="button"
+                  >
+                    Очистить форму
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-list-column">
+              <div class="admin-list-header">
+                <h3>Список товаров</h3>
+                <button
+                  id="clear-all-products"
+                  class="btn btn-danger"
+                  type="button"
+                >
+                  Очистить каталог
+                </button>
+              </div>
+              <p class="admin-description">
+                Нажмите на товар, чтобы отредактировать. Каталог автоматически
+                сохраняется в браузере и отображается на главной странице сайта.
+              </p>
+              <div id="admin-products-list" class="admin-products-list">
+                <!-- Список товаров админки -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
+

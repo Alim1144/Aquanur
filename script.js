@@ -1,0 +1,547 @@
+// Основные элементы
+const yearSpan = document.getElementById("year");
+const productsGrid = document.getElementById("products-grid");
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+// Админ-панель
+const adminOverlay = document.getElementById("admin-overlay");
+const adminCloseBtn = document.getElementById("admin-close");
+const adminAuthSection = document.getElementById("admin-auth-section");
+const adminPanelSection = document.getElementById("admin-panel-section");
+const adminPasswordInput = document.getElementById("admin-password");
+const adminLoginBtn = document.getElementById("admin-login");
+const adminProductsList = document.getElementById("admin-products-list");
+const clearAllProductsBtn = document.getElementById("clear-all-products");
+const footerAdminLink = document.getElementById("footer-admin-link");
+
+// Форма товара
+const productForm = document.getElementById("product-form");
+const productIdInput = document.getElementById("product-id");
+const productNameInput = document.getElementById("product-name");
+const productCategorySelect = document.getElementById("product-category");
+const productPriceInput = document.getElementById("product-price");
+const productDescriptionInput = document.getElementById("product-description");
+const productImageInput = document.getElementById("product-image");
+const productImagePreview = document.getElementById("product-image-preview");
+const productResetBtn = document.getElementById("product-reset");
+const imageStatus = document.getElementById("image-status");
+const productSubmitBtn = productForm
+  ? productForm.querySelector('button[type="submit"]')
+  : null;
+
+// Константы
+const STORAGE_KEY = "akvanur_products_v1";
+const ADMIN_PASS_KEY = "akvanur_admin_pass";
+
+// !!! ВАЖНО: смените пароль ниже на свой и запомните его
+const DEFAULT_ADMIN_PASSWORD = "Akvanur2026";
+
+// Установка года в подвале
+if (yearSpan) {
+  yearSpan.textContent = new Date().getFullYear();
+}
+
+// Работа с localStorage
+function loadProducts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed;
+  } catch (e) {
+    console.error("Ошибка чтения каталога:", e);
+    return [];
+  }
+}
+
+function saveProducts(products) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    return true;
+  } catch (e) {
+    console.error("Ошибка сохранения каталога:", e);
+    const isQuota =
+      e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED");
+    alert(
+      isQuota
+        ? "Не удалось сохранить каталог: переполнено хранилище браузера. Попробуйте уменьшить фото (или удалить несколько товаров) и сохранить снова."
+        : "Не удалось сохранить каталог. Проверьте настройки браузера и попробуйте ещё раз."
+    );
+    return false;
+  }
+}
+
+function getAdminPassword() {
+  const saved = localStorage.getItem(ADMIN_PASS_KEY);
+  return saved || DEFAULT_ADMIN_PASSWORD;
+}
+
+function ensureAdminPassword() {
+  if (!localStorage.getItem(ADMIN_PASS_KEY)) {
+    localStorage.setItem(ADMIN_PASS_KEY, DEFAULT_ADMIN_PASSWORD);
+  }
+}
+
+// Рендер каталога на главной
+function renderCatalog(filter = "all") {
+  if (!productsGrid) return;
+  const products = loadProducts();
+
+  productsGrid.innerHTML = "";
+
+  const visible = products.filter((p) =>
+    filter === "all" ? true : p.category === filter
+  );
+
+  if (!visible.length) {
+    const empty = document.createElement("div");
+    empty.className = "products-empty";
+    empty.textContent = "Каталог пока пуст. Добавьте товары через админ-панель.";
+    productsGrid.appendChild(empty);
+    return;
+  }
+
+  visible.forEach((product) => {
+    const card = document.createElement("article");
+    card.className = "product-card";
+
+    if (product.imageDataUrl) {
+      const imgWrap = document.createElement("div");
+      imgWrap.className = "product-card-image-wrapper";
+
+      const img = document.createElement("img");
+      img.className = "product-card-image";
+      img.src = product.imageDataUrl;
+      img.alt = product.name || "Изображение товара";
+
+      imgWrap.appendChild(img);
+      card.appendChild(imgWrap);
+    }
+
+    const category = document.createElement("div");
+    category.className = "product-card-category";
+    category.textContent =
+      product.category === "pallet"
+        ? "Деревянные поддоны"
+        : "Газированные напитки";
+
+    const name = document.createElement("h3");
+    name.className = "product-card-name";
+    name.textContent = product.name || "Без названия";
+
+    const desc = document.createElement("p");
+    desc.className = "product-card-description";
+    desc.textContent =
+      product.description || "Описание будет добавлено позже.";
+
+    const footer = document.createElement("div");
+    footer.className = "product-card-footer";
+
+    const price = document.createElement("div");
+    price.className = "product-card-price";
+    price.textContent = product.price
+      ? `${Number(product.price).toLocaleString("ru-RU", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        })} ₽`
+      : "Цена по запросу";
+
+    footer.appendChild(price);
+
+    card.appendChild(category);
+    card.appendChild(name);
+    card.appendChild(desc);
+    card.appendChild(footer);
+
+    productsGrid.appendChild(card);
+  });
+}
+
+// Фильтры каталога
+if (filterButtons && filterButtons.length) {
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filter = btn.getAttribute("data-filter") || "all";
+      renderCatalog(filter);
+    });
+  });
+}
+
+// Админ-панель: отображение по хэшу
+function checkAdminHash() {
+  if (window.location.hash === "#admin") {
+    openAdminOverlay({ setHash: false });
+  }
+}
+
+function openAdminOverlay(options = { setHash: true }) {
+  if (!adminOverlay) return;
+  if (options.setHash) window.location.hash = "admin";
+  adminOverlay.classList.remove("hidden");
+  adminAuthSection.classList.remove("hidden");
+  adminPanelSection.classList.add("hidden");
+  adminPasswordInput.value = "";
+  adminPasswordInput.focus();
+}
+
+function closeAdminOverlay() {
+  if (!adminOverlay) return;
+  adminOverlay.classList.add("hidden");
+  window.location.hash = "";
+}
+
+// Аутентификация
+function tryAdminLogin() {
+  const inputPass = (adminPasswordInput.value || "").trim();
+  if (!inputPass) {
+    alert("Введите пароль администратора.");
+    return;
+  }
+
+  const realPass = getAdminPassword();
+  if (inputPass === realPass) {
+    adminAuthSection.classList.add("hidden");
+    adminPanelSection.classList.remove("hidden");
+    renderAdminList();
+  } else {
+    alert("Неверный пароль. Попробуйте ещё раз.");
+    adminPasswordInput.focus();
+  }
+}
+
+// Работа с формой товара
+function resetProductForm() {
+  productIdInput.value = "";
+  productNameInput.value = "";
+  productCategorySelect.value = "pallet";
+  productPriceInput.value = "";
+  productDescriptionInput.value = "";
+  productImageInput.value = "";
+  productImagePreview.classList.add("hidden");
+  productImagePreview.src = "";
+  if (productImagePreview.dataset.imageDataUrl) {
+    delete productImagePreview.dataset.imageDataUrl;
+  }
+  setImageStatus("", false);
+}
+
+function setImageStatus(text, isError) {
+  if (!imageStatus) return;
+  if (!text) {
+    imageStatus.textContent = "";
+    imageStatus.classList.add("hidden");
+    imageStatus.classList.remove("error");
+    return;
+  }
+  imageStatus.textContent = text;
+  imageStatus.classList.remove("hidden");
+  imageStatus.classList.toggle("error", Boolean(isError));
+}
+
+function setSubmitDisabled(disabled) {
+  if (!productSubmitBtn) return;
+  productSubmitBtn.disabled = disabled;
+  productSubmitBtn.style.opacity = disabled ? "0.7" : "1";
+  productSubmitBtn.style.cursor = disabled ? "not-allowed" : "pointer";
+}
+
+function optimizeImageDataUrl(dataUrl, maxDim = 1400, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      if (!w || !h) {
+        reject(new Error("Bad image dimensions"));
+        return;
+      }
+
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      const nw = Math.max(1, Math.round(w * scale));
+      const nh = Math.max(1, Math.round(h * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = nw;
+      canvas.height = nh;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("No canvas context"));
+        return;
+      }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, nw, nh);
+
+      // JPEG обычно значительно легче и быстрее хранится в localStorage
+      const out = canvas.toDataURL("image/jpeg", quality);
+      resolve(out);
+    };
+    img.onerror = () => reject(new Error("Image load error"));
+    img.src = dataUrl;
+  });
+}
+
+function handleImageChange() {
+  const file = productImageInput.files && productImageInput.files[0];
+  if (!file) {
+    productImagePreview.classList.add("hidden");
+    productImagePreview.src = "";
+    if (productImagePreview.dataset.imageDataUrl) {
+      delete productImagePreview.dataset.imageDataUrl;
+    }
+    setImageStatus("", false);
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const result = e.target && e.target.result;
+    if (typeof result === "string") {
+      try {
+        setSubmitDisabled(true);
+        setImageStatus("Обработка изображения…", false);
+
+        const optimized = await optimizeImageDataUrl(result);
+        productImagePreview.src = optimized;
+        productImagePreview.classList.remove("hidden");
+        productImagePreview.dataset.imageDataUrl = optimized;
+
+        setImageStatus("Изображение загружено и оптимизировано.", false);
+      } catch (err) {
+        console.error("Ошибка обработки изображения:", err);
+        // Фолбэк: сохраняем как есть
+        productImagePreview.src = result;
+        productImagePreview.classList.remove("hidden");
+        productImagePreview.dataset.imageDataUrl = result;
+        setImageStatus(
+          "Изображение загружено без оптимизации (может занимать больше места).",
+          true
+        );
+      } finally {
+        setSubmitDisabled(false);
+      }
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleProductSubmit(event) {
+  event.preventDefault();
+  const id = productIdInput.value || String(Date.now());
+
+  const products = loadProducts();
+  const existingIndex = products.findIndex((p) => p.id === id);
+
+  const baseProduct = existingIndex >= 0 ? products[existingIndex] : {};
+
+  const product = {
+    id,
+    name: productNameInput.value.trim(),
+    category: productCategorySelect.value,
+    price: productPriceInput.value.trim(),
+    description: productDescriptionInput.value.trim(),
+    imageDataUrl:
+      productImagePreview.dataset.imageDataUrl || baseProduct.imageDataUrl || "",
+  };
+
+  if (!product.name) {
+    alert("Укажите название товара.");
+    return;
+  }
+
+  if (existingIndex >= 0) {
+    products[existingIndex] = product;
+  } else {
+    products.push(product);
+  }
+
+  const ok = saveProducts(products);
+  if (!ok) return;
+  renderCatalog(getCurrentFilter());
+  renderAdminList();
+  resetProductForm();
+}
+
+function getCurrentFilter() {
+  const active = document.querySelector(".filter-btn.active");
+  if (!active) return "all";
+  return active.getAttribute("data-filter") || "all";
+}
+
+// Рендер списка в админке
+function renderAdminList() {
+  if (!adminProductsList) return;
+  const products = loadProducts();
+  adminProductsList.innerHTML = "";
+
+  if (!products.length) {
+    const empty = document.createElement("div");
+    empty.style.padding = "10px 14px";
+    empty.style.fontSize = "13px";
+    empty.style.color = "#afc2f4";
+    empty.textContent = "Каталог пуст. Добавьте первый товар с помощью формы слева.";
+    adminProductsList.appendChild(empty);
+    return;
+  }
+
+  products.forEach((product) => {
+    const item = document.createElement("div");
+    item.className = "admin-product-item";
+
+    const meta = document.createElement("div");
+    meta.className = "admin-product-meta";
+
+    const name = document.createElement("div");
+    name.className = "admin-product-name";
+    name.textContent = product.name || "Без названия";
+
+    const extra = document.createElement("div");
+    extra.className = "admin-product-extra";
+    const categoryText =
+      product.category === "pallet"
+        ? "Поддоны"
+        : "Напитки";
+    const priceText = product.price ? `${product.price} ₽` : "цена по запросу";
+    extra.textContent = `${categoryText} • ${priceText}`;
+
+    meta.appendChild(name);
+    meta.appendChild(extra);
+
+    const actions = document.createElement("div");
+    actions.className = "admin-product-actions";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.textContent = "Редактировать";
+    editBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      fillFormForEdit(product);
+    });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.textContent = "Удалить";
+    deleteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteProduct(product.id);
+    });
+
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+
+    item.appendChild(meta);
+    item.appendChild(actions);
+
+    item.addEventListener("click", () => fillFormForEdit(product));
+
+    adminProductsList.appendChild(item);
+  });
+}
+
+function fillFormForEdit(product) {
+  productIdInput.value = product.id;
+  productNameInput.value = product.name || "";
+  productCategorySelect.value = product.category || "pallet";
+  productPriceInput.value = product.price || "";
+  productDescriptionInput.value = product.description || "";
+
+  if (product.imageDataUrl) {
+    productImagePreview.src = product.imageDataUrl;
+    productImagePreview.classList.remove("hidden");
+    productImagePreview.dataset.imageDataUrl = product.imageDataUrl;
+  } else {
+    productImagePreview.classList.add("hidden");
+    productImagePreview.src = "";
+    delete productImagePreview.dataset.imageDataUrl;
+  }
+}
+
+function deleteProduct(id) {
+  if (!confirm("Удалить этот товар из каталога?")) return;
+  const products = loadProducts().filter((p) => p.id !== id);
+  saveProducts(products);
+  renderCatalog(getCurrentFilter());
+  renderAdminList();
+}
+
+function clearAllProducts() {
+  if (
+    !confirm(
+      "Вы уверены, что хотите полностью очистить каталог? Это действие нельзя отменить."
+    )
+  ) {
+    return;
+  }
+  saveProducts([]);
+  renderCatalog(getCurrentFilter());
+  renderAdminList();
+  resetProductForm();
+}
+
+// Навешиваем обработчики
+if (adminCloseBtn) {
+  adminCloseBtn.addEventListener("click", closeAdminOverlay);
+}
+
+if (adminLoginBtn) {
+  adminLoginBtn.addEventListener("click", tryAdminLogin);
+}
+
+if (adminPasswordInput) {
+  adminPasswordInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      tryAdminLogin();
+    }
+  });
+}
+
+if (productForm) {
+  productForm.addEventListener("submit", handleProductSubmit);
+}
+
+if (productImageInput) {
+  productImageInput.addEventListener("change", handleImageChange);
+}
+
+if (productResetBtn) {
+  productResetBtn.addEventListener("click", resetProductForm);
+}
+
+if (clearAllProductsBtn) {
+  clearAllProductsBtn.addEventListener("click", clearAllProducts);
+}
+
+// Закрытие админки по Escape
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !adminOverlay.classList.contains("hidden")) {
+    closeAdminOverlay();
+  }
+});
+
+// Открытие админки по хэшу и секретному сочетанию клавиш
+window.addEventListener("hashchange", checkAdminHash);
+document.addEventListener("keydown", (e) => {
+  // Ctrl + Shift + A — альтернативное скрытое открытие
+  if (e.ctrlKey && e.shiftKey && (e.key === "A" || e.key === "Ф")) {
+    openAdminOverlay({ setHash: true });
+  }
+});
+
+if (footerAdminLink) {
+  footerAdminLink.addEventListener("click", (e) => {
+    // ссылку оставляем, но сразу открываем оверлей для более плавного UX
+    e.preventDefault();
+    openAdminOverlay({ setHash: true });
+  });
+}
+
+// Инициализация
+ensureAdminPassword();
+renderCatalog("all");
+checkAdminHash();
+
