@@ -50,7 +50,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-cherry-lemonade",
     name: "Вишневый лимонад",
     category: "drink",
-    price: "50",
+    price: "40",
     description: "Газированный напиток с насыщенным вишневым вкусом.",
     imagePath: "images/products/cherry-lemonade.png",
     imageDataUrl: "",
@@ -59,7 +59,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-orange-lemonade",
     name: "Апельсиновый лимонад",
     category: "drink",
-    price: "50",
+    price: "40",
     description: "Освежающий апельсиновый лимонад в ПЭТ-бутылке.",
     imagePath: "images/products/orange-lemonade.png",
     imageDataUrl: "",
@@ -68,7 +68,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-apple-lemonade",
     name: "Яблочный лимонад",
     category: "drink",
-    price: "50",
+    price: "40",
     description: "Газированный яблочный лимонад со сбалансированным вкусом.",
     imagePath: "images/products/apple-lemonade.png",
     imageDataUrl: "",
@@ -80,6 +80,69 @@ const DEFAULT_PRODUCTS = [
     price: "40",
     description: "Минеральная газированная вода в стеклянной бутылке.",
     imagePath: "images/products/mineral-water.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-tarhun-glass",
+    name: "Тархун стекло",
+    category: "drink",
+    price: "50",
+    description: "Газированный напиток «Тархун» в стеклянной бутылке.",
+    imagePath: "images/products/tarhun-glass.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-tarhun-15l",
+    name: "Тархун 1,5 л",
+    category: "drink",
+    price: "40",
+    description: "Газированный напиток «Тархун» в ПЭТ-бутылке 1,5 л.",
+    imagePath: "images/products/tarhun-15l.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-mojito-15l",
+    name: "Мохито 1,5 л",
+    category: "drink",
+    price: "40",
+    description: "Освежающий газированный напиток «Мохито» 1,5 л.",
+    imagePath: "images/products/mojito-15l.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-pear-glass",
+    name: "Груша стекло",
+    category: "drink",
+    price: "50",
+    description: "Газированный грушевый напиток в стеклянной бутылке.",
+    imagePath: "images/products/pear-glass.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-cola-15l",
+    name: "Кола 1,5 л",
+    category: "drink",
+    price: "40",
+    description: "Газированный напиток «Кола» в ПЭТ-бутылке 1,5 л.",
+    imagePath: "images/products/cola-15l.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-orange-glass",
+    name: "Апельсиновый стекло",
+    category: "drink",
+    price: "50",
+    description: "Газированный апельсиновый напиток в стеклянной бутылке.",
+    imagePath: "images/products/orange-glass.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-pear-15l",
+    name: "Грушевый 1,5 л",
+    category: "drink",
+    price: "40",
+    description: "Газированный грушевый напиток в ПЭТ-бутылке 1,5 л.",
+    imagePath: "images/products/pear-15l.png",
     imageDataUrl: "",
   },
 ];
@@ -162,6 +225,13 @@ function syncDefaultProductPrices() {
       ...product,
       price: base.price,
     };
+  });
+
+  const existingIds = new Set(synced.map((item) => item.id));
+  DEFAULT_PRODUCTS.forEach((item) => {
+    if (existingIds.has(item.id)) return;
+    synced.push({ ...item });
+    changed = true;
   });
 
   if (changed) {
