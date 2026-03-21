@@ -22,6 +22,7 @@ const productCategorySelect = document.getElementById("product-category");
 const productPriceInput = document.getElementById("product-price");
 const productDescriptionInput = document.getElementById("product-description");
 const productImageInput = document.getElementById("product-image");
+const productImagePathInput = document.getElementById("product-image-path");
 const productImagePreview = document.getElementById("product-image-preview");
 const productResetBtn = document.getElementById("product-reset");
 const imageStatus = document.getElementById("image-status");
@@ -35,6 +36,59 @@ const ADMIN_PASS_KEY = "akvanur_admin_pass";
 
 // !!! ВАЖНО: смените пароль ниже на свой и запомните его
 const DEFAULT_ADMIN_PASSWORD = "Akvanur2026";
+const DEFAULT_PRODUCTS = [
+  {
+    id: "default-euro-pallet",
+    name: "Европаллет 1200x800",
+    category: "pallet",
+    price: "",
+    description: "Стандартный деревянный европаллет для складской и транспортной логистики.",
+    imagePath: "images/products/euro-pallet.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-cherry-lemonade",
+    name: "Вишневый лимонад",
+    category: "drink",
+    price: "",
+    description: "Газированный напиток с насыщенным вишневым вкусом.",
+    imagePath: "images/products/cherry-lemonade.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-orange-lemonade",
+    name: "Апельсиновый лимонад",
+    category: "drink",
+    price: "",
+    description: "Освежающий апельсиновый лимонад в ПЭТ-бутылке.",
+    imagePath: "images/products/orange-lemonade.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-apple-lemonade",
+    name: "Яблочный лимонад",
+    category: "drink",
+    price: "",
+    description: "Газированный яблочный лимонад со сбалансированным вкусом.",
+    imagePath: "images/products/apple-lemonade.png",
+    imageDataUrl: "",
+  },
+  {
+    id: "default-mineral-water",
+    name: "Минеральная вода",
+    category: "drink",
+    price: "",
+    description: "Минеральная газированная вода в стеклянной бутылке.",
+    imagePath: "images/products/mineral-water.png",
+    imageDataUrl: "",
+  },
+];
+
+// Плейсхолдеры для карточек без загруженного фото
+const CATEGORY_PLACEHOLDER_TEXT = {
+  pallet: "Поддоны",
+  drink: "Напитки",
+};
 
 // Установка года в подвале
 if (yearSpan) {
@@ -83,6 +137,46 @@ function ensureAdminPassword() {
   }
 }
 
+function ensureDefaultProducts() {
+  const products = loadProducts();
+  if (products.length) return;
+  saveProducts(DEFAULT_PRODUCTS);
+}
+
+function escapeSvgText(value) {
+  return encodeURIComponent(String(value || ""));
+}
+
+function createPlaceholderImage(category, productName) {
+  const label = CATEGORY_PLACEHOLDER_TEXT[category] || "Товар";
+  const title = productName || "Фото товара";
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1a5c8f" />
+          <stop offset="100%" stop-color="#07182f" />
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="900" fill="url(#g)" />
+      <rect x="110" y="110" width="980" height="680" rx="40" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.25)" stroke-width="4" />
+      <text x="600" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="70" font-weight="700" fill="#d9f0ff">${escapeSvgText(
+        label
+      )}</text>
+      <text x="600" y="510" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#b9d7f5">${escapeSvgText(
+        title
+      )}</text>
+    </svg>
+  `.trim();
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+function getProductImageSrc(product) {
+  if (product.imagePath) return product.imagePath;
+  if (product.imageDataUrl) return product.imageDataUrl;
+  return createPlaceholderImage(product.category, product.name);
+}
+
 // Рендер каталога на главной
 function renderCatalog(filter = "all") {
   if (!productsGrid) return;
@@ -106,18 +200,17 @@ function renderCatalog(filter = "all") {
     const card = document.createElement("article");
     card.className = "product-card";
 
-    if (product.imageDataUrl) {
-      const imgWrap = document.createElement("div");
-      imgWrap.className = "product-card-image-wrapper";
+    const imgWrap = document.createElement("div");
+    imgWrap.className = "product-card-image-wrapper";
 
-      const img = document.createElement("img");
-      img.className = "product-card-image";
-      img.src = product.imageDataUrl;
-      img.alt = product.name || "Изображение товара";
+    const img = document.createElement("img");
+    img.className = "product-card-image";
+    img.src = getProductImageSrc(product);
+    img.alt = product.name || "Изображение товара";
+    img.loading = "lazy";
 
-      imgWrap.appendChild(img);
-      card.appendChild(imgWrap);
-    }
+    imgWrap.appendChild(img);
+    card.appendChild(imgWrap);
 
     const category = document.createElement("div");
     category.className = "product-card-category";
@@ -219,6 +312,7 @@ function resetProductForm() {
   productCategorySelect.value = "pallet";
   productPriceInput.value = "";
   productDescriptionInput.value = "";
+  if (productImagePathInput) productImagePathInput.value = "";
   productImageInput.value = "";
   productImagePreview.classList.add("hidden");
   productImagePreview.src = "";
@@ -345,6 +439,7 @@ function handleProductSubmit(event) {
     category: productCategorySelect.value,
     price: productPriceInput.value.trim(),
     description: productDescriptionInput.value.trim(),
+    imagePath: productImagePathInput ? productImagePathInput.value.trim() : "",
     imageDataUrl:
       productImagePreview.dataset.imageDataUrl || baseProduct.imageDataUrl || "",
   };
@@ -449,6 +544,9 @@ function fillFormForEdit(product) {
   productCategorySelect.value = product.category || "pallet";
   productPriceInput.value = product.price || "";
   productDescriptionInput.value = product.description || "";
+  if (productImagePathInput) {
+    productImagePathInput.value = product.imagePath || "";
+  }
 
   if (product.imageDataUrl) {
     productImagePreview.src = product.imageDataUrl;
@@ -542,6 +640,7 @@ if (footerAdminLink) {
 
 // Инициализация
 ensureAdminPassword();
+ensureDefaultProducts();
 renderCatalog("all");
 checkAdminHash();
 
