@@ -36,11 +36,19 @@ const ADMIN_PASS_KEY = "akvanur_admin_pass";
 
 // !!! ВАЖНО: смените пароль ниже на свой и запомните его
 const DEFAULT_ADMIN_PASSWORD = "Akvanur2026";
+const SECTION_META = {
+  pallet: { label: "Деревянные поддоны", order: 1 },
+  "drink-15": { label: "Напитки 1,5 л", order: 2 },
+  "drink-glass": { label: "Напитки в стекле", order: 3 },
+  "drink-water": { label: "Минеральная вода", order: 4 },
+  "drink-other": { label: "Другие напитки", order: 5 },
+};
 const DEFAULT_PRODUCTS = [
   {
     id: "default-euro-pallet",
     name: "Европаллет 1200x800",
     category: "pallet",
+    section: "pallet",
     price: "500",
     description: "Стандартный деревянный европаллет для складской и транспортной логистики.",
     imagePath: "images/products/euro-pallet.png",
@@ -50,6 +58,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-cherry-lemonade",
     name: "Вишневый лимонад",
     category: "drink",
+    section: "drink-15",
     price: "40",
     description: "Газированный напиток с насыщенным вишневым вкусом.",
     imagePath: "images/products/cherry-lemonade.png",
@@ -59,6 +68,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-orange-lemonade",
     name: "Апельсиновый лимонад",
     category: "drink",
+    section: "drink-15",
     price: "40",
     description: "Освежающий апельсиновый лимонад в ПЭТ-бутылке.",
     imagePath: "images/products/orange-lemonade.png",
@@ -68,6 +78,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-apple-lemonade",
     name: "Яблочный лимонад",
     category: "drink",
+    section: "drink-15",
     price: "40",
     description: "Газированный яблочный лимонад со сбалансированным вкусом.",
     imagePath: "images/products/apple-lemonade.png",
@@ -77,6 +88,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-mineral-water",
     name: "Минеральная вода",
     category: "drink",
+    section: "drink-water",
     price: "40",
     description: "Минеральная газированная вода в стеклянной бутылке.",
     imagePath: "images/products/mineral-water.png",
@@ -86,6 +98,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-tarhun-glass",
     name: "Тархун стекло",
     category: "drink",
+    section: "drink-glass",
     price: "50",
     description: "Газированный напиток «Тархун» в стеклянной бутылке.",
     imagePath: "images/products/tarhun-glass.png",
@@ -95,6 +108,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-tarhun-15l",
     name: "Тархун 1,5 л",
     category: "drink",
+    section: "drink-15",
     price: "40",
     description: "Газированный напиток «Тархун» в ПЭТ-бутылке 1,5 л.",
     imagePath: "images/products/tarhun-15l.png",
@@ -104,6 +118,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-mojito-15l",
     name: "Мохито 1,5 л",
     category: "drink",
+    section: "drink-15",
     price: "40",
     description: "Освежающий газированный напиток «Мохито» 1,5 л.",
     imagePath: "images/products/mojito-15l.png",
@@ -113,6 +128,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-pear-glass",
     name: "Груша стекло",
     category: "drink",
+    section: "drink-glass",
     price: "50",
     description: "Газированный грушевый напиток в стеклянной бутылке.",
     imagePath: "images/products/pear-glass.png",
@@ -122,6 +138,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-cola-15l",
     name: "Кола 1,5 л",
     category: "drink",
+    section: "drink-15",
     price: "40",
     description: "Газированный напиток «Кола» в ПЭТ-бутылке 1,5 л.",
     imagePath: "images/products/cola-15l.png",
@@ -131,6 +148,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-orange-glass",
     name: "Апельсиновый стекло",
     category: "drink",
+    section: "drink-glass",
     price: "50",
     description: "Газированный апельсиновый напиток в стеклянной бутылке.",
     imagePath: "images/products/orange-glass.png",
@@ -140,6 +158,7 @@ const DEFAULT_PRODUCTS = [
     id: "default-pear-15l",
     name: "Грушевый 1,5 л",
     category: "drink",
+    section: "drink-15",
     price: "40",
     description: "Газированный грушевый напиток в ПЭТ-бутылке 1,5 л.",
     imagePath: "images/products/pear-15l.png",
@@ -273,6 +292,72 @@ function getProductImageSrc(product) {
   return createPlaceholderImage(product.category, product.name);
 }
 
+function inferProductSection(product) {
+  if (product.category === "pallet") return "pallet";
+  if (product.section && SECTION_META[product.section]) return product.section;
+
+  const haystack = `${product.name || ""} ${product.description || ""}`.toLowerCase();
+  if (haystack.includes("минераль")) return "drink-water";
+  if (haystack.includes("стекло")) return "drink-glass";
+  if (haystack.includes("1,5") || haystack.includes("1.5")) return "drink-15";
+  return "drink-other";
+}
+
+function getProductSectionLabel(product) {
+  const section = inferProductSection(product);
+  return (SECTION_META[section] && SECTION_META[section].label) || "Продукция";
+}
+
+function createProductCard(product) {
+  const card = document.createElement("article");
+  card.className = "product-card";
+
+  const imgWrap = document.createElement("div");
+  imgWrap.className = "product-card-image-wrapper";
+
+  const img = document.createElement("img");
+  img.className = "product-card-image";
+  img.src = getProductImageSrc(product);
+  img.alt = product.name || "Изображение товара";
+  img.loading = "lazy";
+
+  imgWrap.appendChild(img);
+  card.appendChild(imgWrap);
+
+  const category = document.createElement("div");
+  category.className = "product-card-category";
+  category.textContent = getProductSectionLabel(product);
+
+  const name = document.createElement("h3");
+  name.className = "product-card-name";
+  name.textContent = product.name || "Без названия";
+
+  const desc = document.createElement("p");
+  desc.className = "product-card-description";
+  desc.textContent = product.description || "Описание будет добавлено позже.";
+
+  const footer = document.createElement("div");
+  footer.className = "product-card-footer";
+
+  const price = document.createElement("div");
+  price.className = "product-card-price";
+  price.textContent = product.price
+    ? `${Number(product.price).toLocaleString("ru-RU", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      })} ₽`
+    : "Цена по запросу";
+
+  footer.appendChild(price);
+
+  card.appendChild(category);
+  card.appendChild(name);
+  card.appendChild(desc);
+  card.appendChild(footer);
+
+  return card;
+}
+
 // Рендер каталога на главной
 function renderCatalog(filter = "all") {
   if (!productsGrid) return;
@@ -280,9 +365,12 @@ function renderCatalog(filter = "all") {
 
   productsGrid.innerHTML = "";
 
-  const visible = products.filter((p) =>
-    filter === "all" ? true : p.category === filter
-  );
+  const visible = products.filter((product) => {
+    const section = inferProductSection(product);
+    if (filter === "all") return true;
+    if (filter === "pallet") return section === "pallet";
+    return section === filter;
+  });
 
   if (!visible.length) {
     const empty = document.createElement("div");
@@ -292,59 +380,19 @@ function renderCatalog(filter = "all") {
     return;
   }
 
-  visible.forEach((product) => {
-    const card = document.createElement("article");
-    card.className = "product-card";
-
-    const imgWrap = document.createElement("div");
-    imgWrap.className = "product-card-image-wrapper";
-
-    const img = document.createElement("img");
-    img.className = "product-card-image";
-    img.src = getProductImageSrc(product);
-    img.alt = product.name || "Изображение товара";
-    img.loading = "lazy";
-
-    imgWrap.appendChild(img);
-    card.appendChild(imgWrap);
-
-    const category = document.createElement("div");
-    category.className = "product-card-category";
-    category.textContent =
-      product.category === "pallet"
-        ? "Деревянные поддоны"
-        : "Газированные напитки";
-
-    const name = document.createElement("h3");
-    name.className = "product-card-name";
-    name.textContent = product.name || "Без названия";
-
-    const desc = document.createElement("p");
-    desc.className = "product-card-description";
-    desc.textContent =
-      product.description || "Описание будет добавлено позже.";
-
-    const footer = document.createElement("div");
-    footer.className = "product-card-footer";
-
-    const price = document.createElement("div");
-    price.className = "product-card-price";
-    price.textContent = product.price
-      ? `${Number(product.price).toLocaleString("ru-RU", {
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 2,
-        })} ₽`
-      : "Цена по запросу";
-
-    footer.appendChild(price);
-
-    card.appendChild(category);
-    card.appendChild(name);
-    card.appendChild(desc);
-    card.appendChild(footer);
-
-    productsGrid.appendChild(card);
-  });
+  visible
+    .slice()
+    .sort((a, b) => {
+      const sectionA = inferProductSection(a);
+      const sectionB = inferProductSection(b);
+      const orderA = (SECTION_META[sectionA] && SECTION_META[sectionA].order) || 999;
+      const orderB = (SECTION_META[sectionB] && SECTION_META[sectionB].order) || 999;
+      if (orderA !== orderB) return orderA - orderB;
+      return String(a.name || "").localeCompare(String(b.name || ""), "ru");
+    })
+    .forEach((product) => {
+      productsGrid.appendChild(createProductCard(product));
+    });
 }
 
 // Фильтры каталога
@@ -533,6 +581,15 @@ function handleProductSubmit(event) {
     id,
     name: productNameInput.value.trim(),
     category: productCategorySelect.value,
+    section:
+      (productCategorySelect.value === "pallet"
+        ? "pallet"
+        : inferProductSection({
+            name: productNameInput.value.trim(),
+            description: productDescriptionInput.value.trim(),
+            category: productCategorySelect.value,
+            section: baseProduct.section || "",
+          })) || "drink-other",
     price: productPriceInput.value.trim(),
     description: productDescriptionInput.value.trim(),
     imagePath: productImagePathInput ? productImagePathInput.value.trim() : "",
@@ -596,7 +653,7 @@ function renderAdminList() {
     const categoryText =
       product.category === "pallet"
         ? "Поддоны"
-        : "Напитки";
+        : getProductSectionLabel(product);
     const priceText = product.price ? `${product.price} ₽` : "цена по запросу";
     extra.textContent = `${categoryText} • ${priceText}`;
 
