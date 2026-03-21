@@ -143,6 +143,32 @@ function ensureDefaultProducts() {
   saveProducts(DEFAULT_PRODUCTS);
 }
 
+function syncDefaultProductPrices() {
+  const products = loadProducts();
+  if (!products.length) return;
+
+  const defaultsById = new Map(DEFAULT_PRODUCTS.map((item) => [item.id, item]));
+  let changed = false;
+
+  const synced = products.map((product) => {
+    const base = defaultsById.get(product.id);
+    if (!base) return product;
+
+    const shouldUpdatePrice = String(product.price || "") !== String(base.price || "");
+    if (!shouldUpdatePrice) return product;
+
+    changed = true;
+    return {
+      ...product,
+      price: base.price,
+    };
+  });
+
+  if (changed) {
+    saveProducts(synced);
+  }
+}
+
 function escapeSvgText(value) {
   return encodeURIComponent(String(value || ""));
 }
@@ -641,6 +667,7 @@ if (footerAdminLink) {
 // Инициализация
 ensureAdminPassword();
 ensureDefaultProducts();
+syncDefaultProductPrices();
 renderCatalog("all");
 checkAdminHash();
 
